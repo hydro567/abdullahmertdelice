@@ -14,7 +14,9 @@ window.HYDRO = {
     { id: 'pizza', title: 'HYDRO PIZZA', short: 'Pizza restorani icin canli web sitesi.', page: 'projeler/pizza.html', art: 'pizza',
       url: 'https://hydro567.github.io/hydro-pizza/' },
     { id: 'residence', title: 'HYDRO RESIDENCE', short: 'Rezidans icin canli tanitim sitesi.', page: 'projeler/residence.html', art: 'building',
-      url: 'https://hydro567.github.io/hydro-residence/' }
+      url: 'https://hydro567.github.io/hydro-residence/' },
+    { id: 'strike', title: 'HYDRO STRIKE', short: '3D nisanci oyunu. Arkadasinla oyna.', art: 'strike',
+      url: 'https://hydro-strike.vercel.app/' }
   ],
   skills: [
     { id: 'csharp', title: 'C#', short: 'Oyun mantigi ve uygulama kodu.', page: 'yetenekler/csharp.html', art: 'csharp' },
