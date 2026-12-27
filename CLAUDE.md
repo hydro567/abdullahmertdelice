@@ -28,7 +28,7 @@ Kasetler sağda süzülür; tıklanınca yukarı kalkıp arkadaki yuvaya iner (S
 ## Kullanıcının kararları
 - Sitede mızrak/trident olmayacak (arka plandan, oyun karakterinden, kaset etiketinden kaldırıldı).
 - Instagram adresi sitede yok. İletişim: telefon/WhatsApp 0551 006 16 82, abdullahmertdelice25@gmail.com, github.com/hydro567.
-- Projeler: sekiz canlı site (`projects`). Oyunlar proje listesinde değil, kasetlerin içindedir.
+- Projeler: dokuz canlı site (`projects`). Oyunlar proje listesinde değil, kasetlerin içindedir.
 - Buddy oyunu ve İnşaat Simülatörü bu sitede listelenmez.
 - sadok.mx tarzı düzen; sadok'un fotoğrafı, oyun görselleri ve kodu kullanılmaz. Nintendo/Mario gibi markalı karakter ve logolar kullanılmaz.
 

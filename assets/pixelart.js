@@ -150,6 +150,16 @@
       const y = 42 + Math.sin(t * 1.6) * 4 | 0; plane(c, 42, y, '#7f8b98', '#566270');
       for (let i = 0; i < 4; i++) px(c, 34 - i * 6 - (t * 30 % 5), y + 5, 6, 3, i % 2 ? '#ffb000' : '#ff6a2a');
     },
+    kalkan(c, t) { // parcalar ayrilir, durur, birlesir
+      sky(c, '#c3cbbd', '#98a392', t, 79, false);
+      const w = (t * .22) % 1, e = x => x * x * (3 - 2 * x), k = w < .3 ? 0 : w < .45 ? e((w - .3) / .15) : w < .8 ? 1 : e((1 - w) / .2);
+      const parts = [], part = (dx, dy, f) => parts.push(s => f((x, y, a, b, col) => px(c, x + Math.round(dx * k) + s * 4, y + Math.round(dy * k) + s * 5, a, b, s ? '#87927f' : col)));
+      part(-24, 0, p => { for (let y = 0; y < 26; y++) p(48 - (y >> 2), 47 + y, 17, 1, y % 5 ? '#33373d' : '#454a52'); p(38, 73, 24, 4, '#4d5b3f'); });
+      part(0, 4, p => { p(42, 36, 74, 9, '#5f6f4e'); p(42, 36, 74, 2, '#74865f'); p(92, 45, 22, 3, '#4d5b3f'); for (let y = 0; y < 27; y++) p(46 - (y >> 2), 45 + y, 23, 1, '#5f6f4e'); for (let y = 0; y < 18; y += 3) for (let x = 0; x < 15; x += 3) p(49 + x - (y >> 2), 50 + y, 1, 1, '#465339'); p(68, 56, 24, 3, '#5f6f4e'); p(89, 45, 3, 12, '#5f6f4e'); p(77, 45, 3, 8, '#c88a4a'); });
+      part(26, -4, p => { p(60, 26, 64, 5, '#c88a4a'); p(60, 26, 64, 1, '#efb878'); p(121, 27, 3, 3, '#3a2413'); });
+      part(0, -15, p => { p(40, 22, 80, 13, '#2b2f36'); p(40, 22, 80, 2, '#4a505a'); for (let i = 0; i < 5; i++) { p(44 + i * 3, 25, 1, 8, '#14161a'); p(104 + i * 3, 25, 1, 8, '#14161a'); } p(70, 24, 22, 5, k > .02 ? '#14161a' : '#c88a4a'); p(43, 19, 5, 3, '#14161a'); p(114, 20, 3, 2, '#14161a'); });
+      for (const s of [1, 0]) parts.forEach(f => f(s)); // once golgeler, sonra parcalar
+    },
     filo(c, t) {
       sky(c, '#0b0f24', '#c8502e', t, 67); for (let i = 0; i < 14; i++) { const h = 6 + (i * 13) % 16; for (let k = 0; k < h; k += 2) px(c, i * 13 - k * .6, 90 - h + k, 6 + k * 1.2, 2, '#140f1c'); }
       const y = 52 + Math.sin(t * 1.3) * 5 | 0; plane(c, 16, y, '#2a2f3a', '#171a22'); px(c, 8 - (t * 30 % 4), y + 5, 8, 3, '#7fd4ff');

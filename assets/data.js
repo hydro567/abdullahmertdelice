@@ -14,6 +14,7 @@ window.HYDRO = {
     { id: 'eye', title: 'EYE MOUNTAINEER', short: 'Canta markasi. Goze bak.', art: 'eyebag', url: 'https://eye-mountaineer.vercel.app/' },
     { id: 'canta', title: 'CANTA SHOP', short: 'Canta yapimi, 3D film gibi.', art: 'bag', url: 'https://cantashop.vercel.app/' },
     { id: 'f16', title: 'F-16 VIPER', short: '3D ucaklar, Turk ucaklari da.', art: 'jet', url: 'https://hydro567.github.io/f16-viper/' },
+    { id: 'kalkan', title: 'KALKAN K-17', short: 'Parcalara ayrilan 3D tasarim.', art: 'kalkan', url: 'https://kalkan-k17.vercel.app/' },
     { id: 'parfum', title: 'HYDRO PARFUM', short: 'Parfum evi icin canli web sitesi.', art: 'perfume', url: 'https://hydro567.github.io/Hydro-parf-m-evi/' },
     { id: 'pizza', title: 'HYDRO PIZZA', short: 'Pizza restorani icin web sitesi.', art: 'pizza', url: 'https://hydro567.github.io/hydro-pizza/' },
     { id: 'residence', title: 'HYDRO RESIDENCE', short: 'Rezidans tanitim sitesi.', art: 'building', url: 'https://hydro567.github.io/hydro-residence/' }
