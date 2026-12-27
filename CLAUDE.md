@@ -8,7 +8,10 @@ Kullanıcıyla Türkçe konuş.
   GLB ayrıştırıcı, matris kütüphanesi, renk-kimliği ile tıklama seçimi (picking), yörünge kamera.
   Model: Snokke/game-boy-challenge (MIT) `game-boy.glb` ve `game-boy-cartridge.glb`, `js/models.js` içinde base64 gömülü
   (artifact sunucusu .glb sunmadığı için).
-- `js/games.js` — kaset oyunları: TURBO HYDRO (sözde-3D yarış), HYDRO HERO (platform), HYDRO STRIKE (uzay atış).
+- `js/games.js` — 8-bit kaset oyunları: TURBO HYDRO (sözde-3D yarış), HYDRO HERO (platform), HYDRO UZAY (uzay atış).
+- Kasetler `assets/data.js` içindeki `games` listesinden gelir. `url` olanlar gerçek oyunlardır (F1 KART, HYDRO STRIKE, TOSBIK GALERI, KARA FILO):
+  kaset takılır → başlık ekranı → A → konsolun ekranı büyür, oyun `#play` içindeki çerçevede açılır. ÇIK çerçeveyi siler.
+  Yeni oyun: `games` satırı + `textures/cart-<id>.jpg` etiketi + `pixelart.js` sahnesi + `carts` ve `NARROW_HOME` içinde yer. `?kaset=f1` kaseti kendisi takar.
 - `js/audio.js` — 8-bit ses motoru ve özgün chiptune müzikler (menu, race, plat, shoot). Ses tekerleği 4 kademe.
 - `assets/data.js` — projeler ve yetenekler listesi (ekrandaki kartlar buradan gelir). Proje kartında A → canlı site yeni sekmede.
 - `assets/pixelart.js` — ekrandaki piksel sahneler (başlık, proje/yetenek görselleri).
@@ -25,7 +28,7 @@ Kasetler sağda süzülür; tıklanınca yukarı kalkıp arkadaki yuvaya iner (S
 ## Kullanıcının kararları
 - Sitede mızrak/trident olmayacak (arka plandan, oyun karakterinden, kaset etiketinden kaldırıldı).
 - Instagram adresi sitede yok. İletişim: telefon/WhatsApp 0551 006 16 82, abdullahmertdelice25@gmail.com, github.com/hydro567.
-- Projeler: Hydro Parfüm, Hydro Pizza, Hydro Residence (üçü de canlı).
+- Projeler: sekiz canlı site (`projects`). Oyunlar proje listesinde değil, kasetlerin içindedir.
 - Buddy oyunu ve İnşaat Simülatörü bu sitede listelenmez.
 - sadok.mx tarzı düzen; sadok'un fotoğrafı, oyun görselleri ve kodu kullanılmaz. Nintendo/Mario gibi markalı karakter ve logolar kullanılmaz.
 

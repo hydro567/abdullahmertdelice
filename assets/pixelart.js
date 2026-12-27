@@ -31,6 +31,13 @@
   }
   function ctext(c, text, y, size, col, shadow) { c.font = size + 'px Dogica, monospace'; const w = c.measureText(text).width; label(c, text, Math.round((VW - w) / 2), y, size, col, shadow); }
 
+  function plane(c, x, y, a, b) {
+    px(c, x, y + 3, 54, 7, a); px(c, x + 54, y + 4, 8, 5, a); px(c, x + 62, y + 6, 6, 2, a); px(c, x + 34, y, 15, 4, '#ffd98a'); px(c, x + 30, y + 1, 4, 3, a);
+    for (let i = 0; i < 11; i++) px(c, x + 2 + i, y + 3 - i, 9 - i * .4, 1, b); for (let i = 0; i < 9; i++) px(c, x + 14 + i * .6, y + 9 + i, 24 - i * 1.9, 1, b); px(c, x, y + 9, 12, 2, b); px(c, x + 20, y + 5, 5, 3, '#e53935'); px(c, x + 22, y + 6, 2, 1, '#ffffff');
+  }
+  // 8-bit oyunlarin kendi baslik goruntusu
+  function mini(k) { let s = null; return (c) => { const G = window.HydroGames && window.HydroGames[k]; if (!G) return px(c, 0, 0, VW, VH, '#000'); if (!s) { s = document.createElement('canvas'); s.width = 160; s.height = 144; G.reset(); G.draw(s.getContext('2d'), { held: {}, hit: new Set() }); } c.drawImage(s, 0, 30, 160, 90, 0, 0, 160, 90); }; }
+
   const SCENES = {
     // Baslik ekrani: ay isiginda deniz ve yelkenli (Hydro = su)
     title(c, t) {
@@ -100,6 +107,77 @@
       // nisangah
       const x = 118 + Math.sin(t * 1.2) * 5, y = 50;
       px(c, x - 8, y, 5, 1, '#6bff6b'); px(c, x + 4, y, 5, 1, '#6bff6b'); px(c, x, y - 8, 1, 5, '#6bff6b'); px(c, x, y + 4, 1, 5, '#6bff6b');
+    },
+    watch(c, t) {
+      sky(c, '#1a0808', '#5a1c1c', t, 43, false);
+      for (let i = 0; i < 9; i++) px(c, 0, 74 + i * 2, VW, 2, i % 2 ? '#4a1414' : '#571a1a');
+      px(c, 70, 2, 20, 20, '#8f969c'); px(c, 70, 66, 20, 22, '#8f969c'); for (let y = 4; y < 88; y += 5) if (y < 20 || y > 68) { px(c, 70, y, 20, 1, '#5b6167'); px(c, 77, y, 6, 4, '#c3c9ce'); }
+      circle(c, 80, 44, 27, '#aeb5ba'); circle(c, 80, 44, 25, '#12324a'); circle(c, 80, 44, 20, '#0e4a66'); circle(c, 80, 44, 14, '#13607f'); px(c, 107, 42, 5, 5, '#c3c9ce');
+      for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; px(c, 80 + Math.sin(an) * 17 - 1, 44 - Math.cos(an) * 17 - 1, 2, 2, '#e8fff6'); }
+      const hand = (an, l, col, w) => { for (let k = 0; k < l; k++) px(c, 80 + Math.sin(an) * k - (w >> 1), 44 - Math.cos(an) * k - (w >> 1), w, w, col); };
+      const d = new Date(), m = d.getMinutes() / 60; hand((d.getHours() % 12 + m) / 12 * 6.2832, 9, '#ffffff', 2); hand(m * 6.2832, 15, '#ffffff', 2); hand(Math.floor(t) / 60 * 6.2832, 17, '#ff8a3c', 1);
+      const k = (t * .4) % 1; [[24, 30, 7], [136, 28, 6], [28, 62, 5], [132, 62, 7]].forEach(([x, y, r], i) => { const yy = y + Math.sin(t * 1.4 + i) * 3; circle(c, x, yy | 0, r, '#c8964e'); circle(c, x, yy | 0, r - 3, '#5a1c1c'); for (let q = 0; q < 8; q++) { const an = q * .785 + (i % 2 ? -t : t); px(c, x + Math.cos(an) * (r + 1), yy + Math.sin(an) * (r + 1), 2, 2, '#c8964e'); } });
+    },
+    phone(c, t) {
+      sky(c, '#0a1230', '#2f6bd8', t, 47, false);
+      px(c, 0, 76, VW, 14, '#0c1838'); px(c, 0, 76, VW, 1, '#6ea2ff');
+      const tool = (x, y) => { px(c, x, y, 3, 20, '#cfd6e6'); px(c, x - 1, y + 20, 5, 16, '#ff5a4f'); };
+      tool(24, 26); px(c, 128, 24, 12, 4, '#cfd6e6'); px(c, 132, 28, 4, 34, '#cfd6e6'); px(c, 131, 44, 6, 18, '#ffb000');
+      px(c, 61, 6, 38, 74, '#10131c'); px(c, 60, 8, 40, 70, '#10131c'); px(c, 63, 10, 34, 66, '#dfeaff'); px(c, 74, 12, 12, 3, '#10131c');
+      px(c, 66, 20, 28, 16, '#2f6bd8'); label(c, 'CEP', 70, 24, 8, '#fff');
+      for (let i = 0; i < 6; i++) px(c, 66 + (i % 3) * 10, 41 + (i / 3 | 0) * 10, 8, 8, ['#ff5a4f', '#ffb000', '#29c76f', '#7a5cff', '#2f8cff', '#ff7eb6'][i]);
+      px(c, 66, 64, 28, 6, '#10131c'); px(c, 66, 64, 28 * ((t * .5) % 1), 6, '#29c76f');
+    },
+    eyebag(c, t) {
+      sky(c, '#d8d2c6', '#a79a86', t, 53, false);
+      const open = (Math.sin(t * .9) > -.96) ? 1 : .15;
+      for (let x = -58; x <= 58; x++) { const h = Math.sqrt(1 - (x / 59) ** 2) * 28 * open; px(c, 80 + x, 45 - h, 1, h * 2, '#f7f3ea'); px(c, 80 + x, 43 - h, 1, 3, '#3a2a1e'); px(c, 80 + x, 44 + h, 1, 1, '#8a705a'); }
+      if (open === 1) { const e = Math.sin(t * .7) * 6 | 0; circle(c, 80 + e, 45, 25, '#4a3018'); circle(c, 80 + e, 45, 23, '#8a5a2a'); for (let i = 0; i < 22; i++) { const an = i * .2856; px(c, 80 + e + Math.cos(an) * 19, 45 + Math.sin(an) * 19, 2, 2, '#c08a48'); } circle(c, 80 + e, 45, 15, '#0b0908');
+        px(c, 73 + e, 38, 14, 17, '#d8482f'); px(c, 75 + e, 35, 10, 3, '#d8482f'); px(c, 77 + e, 33, 6, 2, '#f0e8dc'); px(c, 75 + e, 46, 10, 7, '#a8331f'); px(c, 75 + e, 46, 10, 1, '#f0e8dc'); px(c, 88 + e, 32, 5, 5, '#ffffff'); }
+      for (let i = -5; i <= 5; i++) px(c, 80 + i * 10, 10 + Math.abs(i) * 2.2, 1, 7, '#3a2a1e');
+    },
+    bag(c, t) {
+      sky(c, '#0f2a24', '#3f8f6d', t, 59, false);
+      px(c, 0, 76, VW, 14, '#123229'); for (let x = 0; x < VW; x += 10) px(c, x + (t * 6) % 10, 80, 5, 1, '#e8dcc0');
+      px(c, 70, 8, 20, 4, '#1d1a18'); px(c, 68, 10, 3, 8, '#1d1a18'); px(c, 89, 10, 3, 8, '#1d1a18');
+      px(c, 56, 16, 48, 60, '#e0a83a'); px(c, 58, 14, 44, 4, '#e0a83a'); px(c, 56, 16, 5, 60, '#b88224'); px(c, 99, 16, 5, 60, '#b88224');
+      px(c, 60, 32, 40, 2, '#1d1a18'); px(c, 63, 48, 34, 22, '#f0be56'); px(c, 63, 48, 34, 2, '#1d1a18'); px(c, 92, 34, 3, 6, '#cfd6e6'); px(c, 74, 20, 12, 8, '#fff6e0'); label(c, 'H', 77, 20, 8, '#1d1a18');
+      const n = (t * 5) % 34; px(c, 63 + n, 40 + (Math.floor(t * 10) % 2) * 5, 1, 12, '#ffffff'); for (let i = 0; i < n; i += 4) px(c, 63 + i, 53, 2, 1, '#8a5a14');
+    },
+    jet(c, t) {
+      sky(c, '#1c4f9c', '#bfe0ff', t, 61, false);
+      for (let i = 0; i < 9; i++) { const x = ((i * 41 - t * (14 + i * 5)) % 200 + 200) % 200 - 30, y = 10 + (i * 23) % 74; px(c, x, y, 22, 4, 'rgba(255,255,255,.75)'); px(c, x + 5, y - 3, 11, 3, 'rgba(255,255,255,.75)'); }
+      const y = 42 + Math.sin(t * 1.6) * 4 | 0; plane(c, 42, y, '#7f8b98', '#566270');
+      for (let i = 0; i < 4; i++) px(c, 34 - i * 6 - (t * 30 % 5), y + 5, 6, 3, i % 2 ? '#ffb000' : '#ff6a2a');
+    },
+    filo(c, t) {
+      sky(c, '#0b0f24', '#c8502e', t, 67); for (let i = 0; i < 14; i++) { const h = 6 + (i * 13) % 16; for (let k = 0; k < h; k += 2) px(c, i * 13 - k * .6, 90 - h + k, 6 + k * 1.2, 2, '#140f1c'); }
+      const y = 52 + Math.sin(t * 1.3) * 5 | 0; plane(c, 16, y, '#2a2f3a', '#171a22'); px(c, 8 - (t * 30 % 4), y + 5, 8, 3, '#7fd4ff');
+      const x = 122 + Math.sin(t) * 5 | 0, ey = 24 + Math.cos(t * 1.7) * 5 | 0; px(c, x, ey, 14, 3, '#5a1f1f'); px(c, x + 8, ey - 5, 4, 5, '#5a1f1f'); px(c, x + 3, ey + 3, 6, 3, '#431414');
+      px(c, x - 5, ey - 9, 6, 1, '#6bff6b'); px(c, x - 5, ey - 9, 1, 6, '#6bff6b'); px(c, x + 14, ey + 9, 6, 1, '#6bff6b'); px(c, x + 19, ey + 4, 1, 6, '#6bff6b');
+      const k = (t * .7) % 1, mx = 76 + (x - 76) * k, my = y + 6 + (ey - y - 6) * k; for (let i = 1; i < 7; i++) px(c, mx - i * 4, my + i * 1.6, 3, 2, 'rgba(255,255,255,' + (.8 - i * .11) + ')'); px(c, mx, my, 5, 2, '#ffffff');
+    },
+    f1(c, t) {
+      sky(c, '#3f9ae0', '#d8f1ff', t, 71, false); px(c, 0, 40, VW, 50, '#4fae4a'); for (let i = 0; i < 9; i++) { const x = ((i * 24 - t * 26) % 210 + 210) % 210 - 24; circle(c, x | 0, 36, 6, '#2f7f3a'); px(c, x - 1, 40, 2, 5, '#6a4526'); }
+      px(c, 0, 52, VW, 30, '#4a4d57'); for (let i = 0; i < 24; i++) { const x = ((i * 8 - t * 90) % 192 + 192) % 192 - 16; px(c, x, 50, 8, 3, i % 2 ? '#ffffff' : '#e53935'); px(c, x, 81, 8, 3, i % 2 ? '#e53935' : '#ffffff'); }
+      for (let i = 0; i < 6; i++) px(c, ((i * 32 - t * 120) % 192 + 192) % 192 - 16, 66, 14, 1, '#e8e8e8');
+      const car = (x, y, a, b) => { px(c, x + 2, y + 13, 52, 2, '#33353d'); px(c, x, y, 3, 9, b); px(c, x, y, 9, 2, a); px(c, x + 3, y + 6, 40, 6, a); px(c, x + 16, y + 3, 14, 4, a); px(c, x + 22, y - 1, 6, 5, '#ffd166'); px(c, x + 22, y + 1, 6, 1, '#14151a'); px(c, x + 42, y + 8, 12, 3, a); px(c, x + 50, y + 10, 7, 2, b); px(c, x + 10, y + 8, 24, 2, b); for (const w of [7, 41]) { circle(c, x + w, y + 10, 4, '#14151a'); circle(c, x + w, y + 10, 1, '#d0d4dc'); } };
+      car(88 + Math.sin(t * .8) * 8 | 0, 52, '#1fb8a8', '#0c4f55'); car(28 + Math.sin(t * 1.1) * 10 | 0, 64 + (Math.floor(t * 12) % 2), '#ff3b30', '#ffffff');
+    },
+    tosbik(c, t) {
+      sky(c, '#79c8f2', '#fdf0cf', t, 73, false);
+      px(c, 18, 20, 124, 52, '#f4efe4'); px(c, 14, 16, 132, 6, '#2f7d5b'); px(c, 44, 6, 72, 12, '#2f7d5b'); ctext(c, 'GALERI', 8, 8, '#ffffff', '#1d5139');
+      px(c, 24, 28, 74, 44, '#a8dcee'); for (let i = 0; i < 3; i++) px(c, 48 + i * 25, 28, 2, 44, '#f4efe4'); px(c, 106, 34, 28, 38, '#7a5a40'); px(c, 128, 52, 2, 3, '#ffd166');
+      px(c, 0, 72, VW, 18, '#8d929c'); px(c, 0, 72, VW, 2, '#c9ced6');
+      const x = ((t * 22) % 230) - 50, y = 62; px(c, x + 8, y, 26, 9, '#ffb000'); px(c, x + 11, y + 2, 9, 6, '#d8f4ff'); px(c, x + 22, y + 2, 9, 6, '#d8f4ff'); px(c, x, y + 8, 46, 10, '#ffb000'); px(c, x + 42, y + 10, 4, 3, '#fff6c8'); px(c, x, y + 10, 2, 3, '#ff4d4d'); circle(c, x + 11 | 0, y + 18, 5, '#22252c'); circle(c, x + 35 | 0, y + 18, 5, '#22252c'); circle(c, x + 11 | 0, y + 18, 2, '#c9ced6'); circle(c, x + 35 | 0, y + 18, 2, '#c9ced6');
+    },
+    mrace: mini('race'), mplat: mini('plat'),
+    mshoot(c, t) {
+      sky(c, '#04050f', '#2a1450', t, 79); const x = 80 + Math.sin(t) * 30 | 0, e = 80 + Math.sin(t * .7) * 40 | 0;
+      px(c, e - 20, 16, 40, 6, '#6b1fa8'); px(c, e - 12, 10, 24, 6, '#9333ea'); px(c, e - 4, 12, 8, 7, '#ff4d6d');
+      for (let i = 0; i < 5; i++) px(c, e - 12 + i * 6, 28 + Math.abs(i - 2) * -3 + (t * 14) % 26, 3, 3, '#ff6bcb');
+      for (let i = 0; i < 4; i++) px(c, x, 66 - ((t * 70 + i * 16) % 64), 1, 6, '#7fffff');
+      px(c, x - 1, 66, 3, 4, '#7fffff'); px(c, x - 4, 70, 9, 4, '#1cc5c5'); px(c, x - 10, 74, 21, 4, '#1cc5c5'); px(c, x - 2, 78, 5, 3 + (t * 12 | 0) % 2, '#ffd93d');
     },
     csharp(c, t) {
       sky(c, '#1e0b33', '#68217a', t, 31);

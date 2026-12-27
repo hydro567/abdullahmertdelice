@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07070c;color:#cfcfe0;
 body.on .panel{opacity:1}
 .panel h3{font-size:10px;color:#e6e6f0;margin:0 0 12px;font-weight:normal;letter-spacing:1px}
 .panel.left{left:6%}
-.panel.right{left:60%}
+.panel.right{left:59.6%;width:164px}
 .keys{display:grid;grid-template-columns:repeat(3,26px);gap:4px;margin-bottom:10px}
 .k{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border:1px solid #4a4a5c;border-radius:3px;background:#12121a;color:#e6e6f0;font-size:9px}
 .row{display:flex;align-items:center;gap:6px;margin:6px 0}
@@ -36,6 +36,17 @@ body.on .panel{opacity:1}
 #hint .arrow{position:absolute;left:-34px;top:12px;font-size:22px;color:#fff;animation:nudge 1s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(-6px)}}
 body.on #hint{opacity:0}
+#play{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:#07070c;transform-origin:0 0}
+#play.open{display:flex}
+#play .bar{flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;padding-top:env(safe-area-inset-top);box-sizing:content-box;background:#12121a;border-bottom:1px solid #2a2a3e;font-size:10px;color:#e6e6f0}
+#play .bar span{flex:1;overflow:hidden;white-space:nowrap}
+#play .bar a,#play .bar button{height:44px;display:inline-grid;place-items:center;padding:0 12px;border:0;background:none;color:#cfcfe0;font:10px Dogica,monospace;text-decoration:none;cursor:pointer}
+#play .bar button{color:#ff6b81}
+#play .bar a:hover,#play .bar button:hover,#play .bar :focus-visible{background:#2a2a3e;color:#fff;outline:0}
+#play .view{position:relative;flex:1;min-height:0}
+#play canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s}
+#play iframe.ok{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:12px;color:#7fd4ff;z-index:5;pointer-events:none}
 @media (max-width:1100px){.panel{display:none}}
 @media (max-width:700px){.intro{font-size:9px}.visitor{font-size:8px}#hint{font-size:8px;left:50%!important;top:auto!important;bottom:64px;transform:translateX(-50%)}#hint .arrow{display:none}}
@@ -62,8 +73,9 @@ body.on #hint{opacity:0}
   <div class="row"><span class="lab">B</span><span class="k">L</span><span class="k">Z</span><span class="k">&#9003;</span></div>
   <div class="row"><span class="lab">START</span><span class="k">Space</span></div>
   <div class="row"><span class="lab">SELECT</span><span class="k">Shift</span></div>
-  <p>Sagdaki kasete tikla: arkadaki yuvaya takilir. Tekrar tikla: cikar.</p>
+  <p>Sagdaki kasete tikla, konsola takilir. A'ya basinca oyun acilir. Kasete tekrar tikla, cikar.</p>
 </div>
+<div id="play" role="dialog" aria-label="Oyun"><div class="bar"><span id="playName"></span><a id="playTab" target="_blank" rel="noopener">YENI SEKME</a><button id="playQuit">CIK</button></div><div class="view"><canvas id="playArt" width="160" height="90"></canvas></div></div>
 <button id="sound" title="Ses seviyesi">&#9835;3</button>
 
 <script src="assets/data.js"></script>
@@ -74,6 +86,8 @@ body.on #hint{opacity:0}
 <script>
 (() => {
 const D = window.HYDRO, AU = window.HydroAudio, GAMES = window.HydroGames;
+// gercek oyunlar: kaset takilinca baslik ekrani, A ile oyunun kendisi acilir
+for (const x of D.games) if (x.url) GAMES[x.id] = { name: x.title, color: x.color, music: x.music, web: x, reset() {}, update() {}, draw() {} };
 
 // =================== ziyaretci + ses seviyesi ===================
 try { const n = (parseInt(localStorage.getItem('hydro-visits') || '0', 10) || 0) + 1; localStorage.setItem('hydro-visits', n); document.getElementById('vis').textContent = '#' + n.toLocaleString('tr-TR'); } catch (e) {}
@@ -114,7 +128,7 @@ const MENU = [
   { t: 'PROJELER', go: () => openList('projects') },
   { t: 'YETENEKLER', go: () => openList('skills') },
   { t: 'HAKKIMDA', go: () => leave('hakkimda.html') },
-  { t: 'KASETLER', go: () => { state = 'carts'; beep(880, .05); } }
+  { t: 'OYUNLAR', go: () => openList('games') }
 ];
 const INTRO = 'ABDULLAH BIR YAZILIM GELISTIRICISI, UNITY OYUN GELISTIRICISI VE PROMPT MUHENDISI.\n\nISTE CALISMALARI';
 const TYPE_SPEED = 20;
@@ -122,7 +136,7 @@ let power = false, state = 'off', sel = 0, list = null, idx = 0, t0 = 0, now = 0
 let game = null; // takili kasetin anahtari
 const held = {}, hits = new Set();
 
-function openList(k) { list = k; idx = 0; state = 'list'; beep(880, .05); }
+function openList(k, i = 0) { list = k; idx = i; state = 'list'; beep(880, .05); }
 let leaveFrom = 'title';
 function leave(url) { leaveFrom = state; flash = 1; beep(1046, .12); state = 'leaving'; setTimeout(() => { location.href = url; }, 420); }
 function toast(s) { msg = s; msgT = 1.6; }
@@ -186,16 +200,10 @@ function drawList() {
   box(0, 90, SW, 54, '#0b0d22'); box(0, 90, SW, 13, '#1d2a6b'); box(0, 102, SW, 1, '#6c8cff');
   txt(it.title, 4, 93, '#fff');
   wrap(it.short, 19).slice(0, 2).forEach((l, i) => txt(l, 4, 107 + i * 11, '#cfd6ff'));
-  const canOpen = list === 'skills' || it.url;
-  txt(list === 'projects' ? 'PROJE' : 'YETENEK', 4, 133, '#6c8cff');
-  txt('A', 72, 133, canOpen ? '#6bdb6b' : '#555'); txt(canOpen ? 'AC' : '--', 81, 133, '#fff');
+  const canOpen = list !== 'projects' || it.url;
+  txt({ projects: 'PROJE', skills: 'YETENEK', games: 'KASET' }[list], 4, 133, '#6c8cff');
+  txt('A', 72, 133, canOpen ? '#6bdb6b' : '#555'); txt(list === 'games' ? 'TAK' : canOpen ? 'AC' : '--', 81, 133, '#fff');
   txt('B', 108, 133, '#ff4d6d'); txt('GERI', 117, 133, '#fff');
-}
-function drawCarts() {
-  box(0, 0, SW, SH, '#0b1033'); box(0, 0, SW, 14, '#1d2a6b'); txt('KASETLER', 4, 3, '#fff');
-  ['Konsolun sagindaki', 'kasetlerden birine', 'tikla. Kaset arkadaki', 'yuvaya takilir ve', 'oyun baslar.'].forEach((l, i) => txt(l, 6, 22 + i * 12, '#cfd6ff'));
-  [['TURBO', '#ff4d6d'], ['HERO', '#3fbf5f'], ['STRIKE', '#9775fa']].forEach(([n, c], i) => { box(6 + i * 50, 92, 48, 28, c); box(10 + i * 50, 96, 40, 12, '#eee'); txt(n, 8 + i * 50, 110, '#fff', F8, '#000'); });
-  txt('B: GERI', 4, 133, '#6c8cff');
 }
 // ---- kaset oyunu: acilis logosu -> baslik -> oyun ----
 function drawGame(dt) {
@@ -203,6 +211,14 @@ function drawGame(dt) {
   if (state === 'gboot') {
     drawBootLogo(el, 'HYDRO GAMES');
     if (el > 2.2) { state = 'gtitle'; t0 = now; AU.play(G.music); }
+    return;
+  }
+  if (G.web) { // gtitle ya da play: gercek oyunun baslik ekrani
+    box(0, 0, SW, SH, '#07070c'); g.drawImage(PixelArt.renderArt(G.web.art, now), 0, Math.min(0, -90 + el * 300));
+    box(0, 90, SW, 1, G.color);
+    ctxt(G.name, 97, G.color, F8, '#000');
+    if (el > .6) { if (state === 'play') ctxt('OYUN ACIK', 114, '#fff'); else if (Math.floor(now * 2) % 2) ctxt('A: OYNA', 114, '#fff'); }
+    ctxt('(C) HYDRO GAMES', 132, '#9fb4ff');
     return;
   }
   if (state === 'gtitle') {
@@ -226,7 +242,6 @@ function drawScreen(dt) {
   else if (state === 'boot') drawBoot();
   else if (state === 'title' || (state === 'leaving' && leaveFrom === 'title')) drawTitle(dt);
   else if (state === 'list' || (state === 'leaving' && leaveFrom === 'list')) drawList();
-  else if (state === 'carts') drawCarts();
   if (volToast > 0) { volToast -= dt; box(30, 118, 100, 18, '#000'); txt('SES', 36, 123, '#fff'); for (let i = 0; i < 3; i++) box(70 + i * 16, 122, 12, 9, i < AU.level ? '#6bdb6b' : '#333'); }
   if (msg) { box(10, 60, 140, 24, '#000'); box(11, 61, 138, 22, '#7a1f4a'); ctxt(msg, 68, '#fff'); msgT -= dt; if (msgT <= 0) msg = null; }
   if (flash > 0) { box(0, 0, SW, SH, `rgba(255,255,255,${flash})`); flash = Math.max(0, flash - dt * 3); }
@@ -248,7 +263,7 @@ function press(k) {
   if (!power) { setPower(true); return; }
   if (game) {
     if (state === 'gboot') return;
-    if (state === 'gtitle') { if (k === 'start' || k === 'a') { state = 'play'; GAMES[game].reset(); AU.tone(988, .08); AU.tone(1318, .2, 'square', .05, .08); AU.play(GAMES[game].music); } return; }
+    if (state === 'gtitle') { if (GAMES[game].web) { if (k === 'start' || k === 'a') openGame(GAMES[game].web); return; } if (k === 'start' || k === 'a') { state = 'play'; GAMES[game].reset(); AU.tone(988, .08); AU.tone(1318, .2, 'square', .05, .08); AU.play(GAMES[game].music); } return; }
     hits.add(k); return;
   }
   if (k === 'select') { beep(700, .03); return; }
@@ -268,16 +283,41 @@ function press(k) {
     if (k === 'a' || k === 'start') {
       const it = items[idx];
       if (list === 'projects') { if (it.url) { beep(1046, .1); flash = .8; window.open(it.url, '_blank', 'noopener'); } else { toast('YAKINDA!'); beep(300, .1); } }
+      else if (list === 'games') { const c = carts.find(x => x.game === it.id); if (c) toggleCart(c); }
       else leave(it.page);
     }
     if (k === 'b') { state = 'title'; beep(440, .05); }
     return;
   }
-  if (state === 'carts' && k === 'b') { state = 'title'; beep(440, .05); }
 }
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   KeyP: 'a', Enter: 'a', KeyX: 'a', KeyL: 'b', Backspace: 'b', KeyZ: 'b', Escape: 'b', Space: 'start', ShiftLeft: 'select', ShiftRight: 'select' };
+
+// =================== gercek oyun: konsolun ekrani buyur, oyun icinde acilir ===================
+const play = document.getElementById('play'), playArt = document.getElementById('playArt').getContext('2d');
+let playing = null;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function screenRect() { // ekran parcasinin sayfadaki yeri
+  const s = P.screen, vp = viewProj(), a = toScreen(vp, [s.t[0] + s.min[0], s.t[1] + s.max[1], s.t[2] + s.max[2]]), b = toScreen(vp, [s.t[0] + s.max[0], s.t[1] + s.min[1], s.t[2] + s.max[2]]);
+  return `translate(${a[0]}px,${a[1]}px) scale(${Math.abs(b[0] - a[0]) / innerWidth},${Math.abs(b[1] - a[1]) / innerHeight})`;
+}
+function openGame(x) {
+  if (playing) return; playing = x; state = 'play'; for (const k in held) held[k] = false; for (const k in pointerHeld) pointerHeld[k] = false;
+  AU.tone(988, .08); AU.tone(1318, .2, 'square', .05, .08); AU.play(null);
+  document.getElementById('playName').textContent = x.title; document.getElementById('playTab').href = x.url;
+  playArt.imageSmoothingEnabled = false; playArt.drawImage(PixelArt.renderArt(x.art, now), 0, 0);
+  play.classList.add('open');
+  const go = () => { if (playing !== x) return; const f = document.createElement('iframe'); f.title = x.title; f.allow = 'autoplay; fullscreen; gamepad; accelerometer; gyroscope'; const show = () => { if (playing === x && !f.classList.contains('ok')) { f.classList.add('ok'); f.focus(); } }; f.onload = show; setTimeout(show, 2500); f.src = x.url; play.querySelector('.view').append(f); };
+  if (still) go(); else play.animate([{ transform: screenRect() }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)' }).finished.then(go, go);
+}
+function closeGame() {
+  if (!playing) return; playing = null; const f = play.querySelector('iframe'); if (f) f.remove(); // oyun tamamen durur
+  const end = () => { play.classList.remove('open'); }; state = 'gtitle'; t0 = now - 1; if (GAMES[game]) AU.play(GAMES[game].music);
+  if (still) end(); else play.animate([{ transform: 'none' }, { transform: screenRect() }], { duration: 380, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'forwards' }).finished.then(a => { end(); a.cancel(); }, end);
+}
+document.getElementById('playQuit').onclick = closeGame;
 addEventListener('keydown', e => {
+  if (playing) { if (e.code === 'Escape') closeGame(); return; }
   const k = KEYS[e.code];
   if (!k) { if (!power && !e.metaKey && !e.ctrlKey) setPower(true); return; }
   e.preventDefault();
@@ -369,7 +409,7 @@ function texture(src, nearest = false) {
 const TX = {
   body: texture('textures/body.jpg'), pocket: texture('textures/baked-cartridge-pocket.jpg'), pocketFull: texture('textures/baked-cartridge-pocket-with-cartridge.jpg'),
   power: texture('textures/baked-power-indicator.jpg'), shadow: texture('textures/baked-screen-shadow.png'),
-  race: texture('textures/cart-race.jpg'), plat: texture('textures/cart-plat.jpg'), shoot: texture('textures/cart-shoot.jpg'),
+  ...Object.fromEntries(D.games.map(x => [x.id, texture('textures/cart-' + x.id + '.jpg')])),
   screen: texture(null, true)
 };
 
@@ -389,12 +429,17 @@ let powerSlide = 0, volAngleNow = volumeAngle;
 const V = (x, y, z) => [x, y, z], DEG = Math.PI / 180;
 const INSERT = { middle: V(2.6, 3.4, 1.2), before: V(0, 2.8, -.28), slot: V(0, 1.03, -.28) };
 const EJECT = { before: V(0, 2.8, -.28), middle: V(2.2, 3.4, -.3) };
-let FLOAT_SCALE = .82;
-const NARROW_HOME = [V(-1.15, -2.75, .3), V(0, -2.8, .4), V(1.15, -2.75, .3)];
+let FLOAT_SCALE = .5;
+// telefonda iki sira: ustte dort gercek oyun, altta uc 8-bit oyun
+const NARROW_HOME = [V(-1.17, -2.45, .3), V(-.39, -2.5, .35), V(.39, -2.5, .35), V(1.17, -2.45, .3), V(-.78, -3.32, .35), V(0, -3.36, .4), V(.78, -3.32, .35)];
 const carts = [
-  { game: 'race', home: V(2.55, 1.3, -.45), hr: V(0, -14 * DEG, 0), amp: .04, spd: .5 },
-  { game: 'plat', home: V(2.75, .05, -.3), hr: V(-3 * DEG, -10 * DEG, 0), amp: .03, spd: .4 },
-  { game: 'shoot', home: V(2.5, -1.2, -.15), hr: V(0, -18 * DEG, 0), amp: .05, spd: .3 }
+  { game: 'f1', home: V(2.57, 1.75, -.35), hr: V(0, -14 * DEG, 0), amp: .03, spd: .5 },
+  { game: 'strike', home: V(2.57, .87, -.35), hr: V(-3 * DEG, -10 * DEG, 0), amp: .025, spd: .4 },
+  { game: 'tosbik', home: V(2.57, -.01, -.35), hr: V(0, -16 * DEG, 0), amp: .03, spd: .3 },
+  { game: 'filo', home: V(2.57, -.89, -.35), hr: V(2 * DEG, -12 * DEG, 0), amp: .025, spd: .45 },
+  { game: 'race', home: V(3.27, 1.31, -.4), hr: V(0, -18 * DEG, 0), amp: .03, spd: .35 },
+  { game: 'plat', home: V(3.27, .43, -.4), hr: V(-2 * DEG, -14 * DEG, 0), amp: .025, spd: .5 },
+  { game: 'shoot', home: V(3.27, -.45, -.4), hr: V(0, -20 * DEG, 0), amp: .03, spd: .4 }
 ].map((c, i) => Object.assign(c, { wide: c.home.slice(), pos: c.home.slice(), rot: c.hr.slice(), sc: FLOAT_SCALE, t: i * 2, anim: null, st: 'float' }));
 let inserted = null;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -440,7 +485,7 @@ const cam = { yaw: .62, pitch: .12, dist: 7, target: [.9, .15, 0], tyaw: .62, tp
 function camPreset() {
   const asp = innerWidth / innerHeight, t = Math.tan(25 * DEG);
   const narrow = asp < 1;
-  FLOAT_SCALE = narrow ? .6 : .82;
+  FLOAT_SCALE = narrow ? .46 : .5;
   carts.forEach((c, i) => {
     if (c.st === 'float' && !c.anim) c.sc = FLOAT_SCALE;
     c.home = narrow ? NARROW_HOME[i].slice() : c.wide.slice();
@@ -561,6 +606,7 @@ const hint = document.getElementById('hint');
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(.05, (ms - last) / 1000); last = ms; now += dt;
+  if (playing) { hits.clear(); requestAnimationFrame(frame); return; } // oyun acikken ekran karti oyunun
   drawBg(now);
   drawScreen(dt);
   hits.clear();
@@ -587,6 +633,8 @@ Promise.all(pending).then(() => {
   document.getElementById('load').style.display = 'none';
   requestAnimationFrame(frame);
   if (/[?&]menu=1/.test(location.search)) setTimeout(() => { setPower(true); state = 'title'; titleT = 1.4; AU.play('menu'); }, 100);
+  const ask = new URLSearchParams(location.search).get('kaset'), c = ask && carts.find(x => x.game === ask); // ?kaset=f1
+  if (c) setTimeout(() => toggleCart(c), 500);
 });
 })();
 </script>

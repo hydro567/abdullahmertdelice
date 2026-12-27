@@ -476,7 +476,7 @@
       if (s.waveT < 1.4 && s.waveT > .2 && !s.foes.length && !s.boss && !s.over) ctxt(g, (s.wave + 1) % 5 === 0 ? 'DIKKAT: BOSS!' : 'DALGA ' + (s.wave + 1), 64, (s.wave + 1) % 5 === 0 ? '#ff4d6d' : '#7fd4ff');
       if (s.over) { panel(g, 44, 50); ctxt(g, 'OYUN BITTI', 52, '#ff6b6b'); ctxt(g, 'PUAN ' + s.score, 66, '#fff'); ctxt(g, 'START: TEKRAR', 80, '#7fd4ff'); }
     }
-    return { name: 'HYDRO STRIKE', color: '#9775fa', music: 'shoot', help: 'A: ATES  YON: HAREKET', reset, update, draw };
+    return { name: 'HYDRO UZAY', color: '#9775fa', music: 'shoot', help: 'A: ATES  YON: HAREKET', reset, update, draw };
   })();
 
   window.HydroGames = { race: Race, plat: Plat, shoot: Shoot };
